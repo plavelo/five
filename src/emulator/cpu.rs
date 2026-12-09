@@ -14,14 +14,15 @@ use crate::{
         cpu::{
             csr::{ControlAndStatusRegister, Csr},
             decoder::{
-                privileged::PrivilegedDecoder, rv32f::Rv32fDecoder, rv32i::Rv32iDecoder,
+                Decoder, privileged::PrivilegedDecoder, rv32f::Rv32fDecoder, rv32i::Rv32iDecoder,
                 rv32m::Rv32mDecoder, rv64f::Rv64fDecoder, rv64i::Rv64iDecoder, rv64m::Rv64mDecoder,
-                zicsr::ZicsrDecoder, zifencei::ZifenceiDecoder, Decoder,
+                zicsr::ZicsrDecoder, zifencei::ZifenceiDecoder,
             },
             executor::{
-                privileged::PrivilegedExecutor, rv32f::Rv32fExecutor, rv32i::Rv32iExecutor,
-                rv32m::Rv32mExecutor, rv64f::Rv64fExecutor, rv64i::Rv64iExecutor,
-                rv64m::Rv64mExecutor, zicsr::ZicsrExecutor, zifencei::ZifenceiExecutor, Executor,
+                Executor, privileged::PrivilegedExecutor, rv32f::Rv32fExecutor,
+                rv32i::Rv32iExecutor, rv32m::Rv32mExecutor, rv64f::Rv64fExecutor,
+                rv64i::Rv64iExecutor, rv64m::Rv64mExecutor, zicsr::ZicsrExecutor,
+                zifencei::ZifenceiExecutor,
             },
             f::FloatingPointRegister,
             pc::ProgramCounter,

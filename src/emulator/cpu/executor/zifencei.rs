@@ -8,11 +8,11 @@ use crate::{
     },
     isa::{
         instruction::{
+            Instruction,
             zifencei::{
                 ZifenceiOpcodeB, ZifenceiOpcodeI, ZifenceiOpcodeJ, ZifenceiOpcodeR,
                 ZifenceiOpcodeS, ZifenceiOpcodeU,
             },
-            Instruction,
         },
         privileged::{cause::Cause, mode::PrivilegeMode},
     },

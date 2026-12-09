@@ -12,10 +12,10 @@ use crate::{
     },
     isa::{
         instruction::{
+            Instruction,
             zicsr::{
                 ZicsrOpcodeB, ZicsrOpcodeI, ZicsrOpcodeJ, ZicsrOpcodeR, ZicsrOpcodeS, ZicsrOpcodeU,
             },
-            Instruction,
         },
         privileged::{cause::Cause, mode::PrivilegeMode},
     },

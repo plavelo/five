@@ -9,10 +9,10 @@ use crate::{
     },
     isa::{
         instruction::{
+            Instruction,
             rv32i::{
                 Rv32iOpcodeB, Rv32iOpcodeI, Rv32iOpcodeJ, Rv32iOpcodeR, Rv32iOpcodeS, Rv32iOpcodeU,
             },
-            Instruction,
         },
         privileged::{
             cause::{Cause, Exception},

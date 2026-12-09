@@ -8,10 +8,10 @@ use crate::{
     },
     isa::{
         instruction::{
+            Instruction,
             rv32m::{
                 Rv32mOpcodeB, Rv32mOpcodeI, Rv32mOpcodeJ, Rv32mOpcodeR, Rv32mOpcodeS, Rv32mOpcodeU,
             },
-            Instruction,
         },
         privileged::{cause::Cause, mode::PrivilegeMode},
     },

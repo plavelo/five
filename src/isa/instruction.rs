@@ -55,13 +55,13 @@ pub enum Instruction<OpcodeR, OpcodeI, OpcodeS, OpcodeB, OpcodeU, OpcodeJ> {
 }
 
 impl<
-        OpcodeR: fmt::Display,
-        OpcodeI: fmt::Display,
-        OpcodeS: fmt::Display,
-        OpcodeB: fmt::Display,
-        OpcodeU: fmt::Display,
-        OpcodeJ: fmt::Display,
-    > fmt::Display for Instruction<OpcodeR, OpcodeI, OpcodeS, OpcodeB, OpcodeU, OpcodeJ>
+    OpcodeR: fmt::Display,
+    OpcodeI: fmt::Display,
+    OpcodeS: fmt::Display,
+    OpcodeB: fmt::Display,
+    OpcodeU: fmt::Display,
+    OpcodeJ: fmt::Display,
+> fmt::Display for Instruction<OpcodeR, OpcodeI, OpcodeS, OpcodeB, OpcodeU, OpcodeJ>
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {

@@ -1,11 +1,11 @@
 use crate::{
     emulator::cpu::decoder::{Decoder, MASK_3BIT, MASK_5BIT, MASK_7BIT},
     isa::instruction::{
+        Instruction,
         privileged::{
             PrivilegedOpcodeB, PrivilegedOpcodeI, PrivilegedOpcodeJ, PrivilegedOpcodeR,
             PrivilegedOpcodeS, PrivilegedOpcodeU,
         },
-        Instruction,
     },
 };
 

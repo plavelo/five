@@ -8,11 +8,11 @@ use crate::{
     },
     isa::{
         instruction::{
+            Instruction,
             privileged::{
                 PrivilegedOpcodeB, PrivilegedOpcodeI, PrivilegedOpcodeJ, PrivilegedOpcodeR,
                 PrivilegedOpcodeS, PrivilegedOpcodeU,
             },
-            Instruction,
         },
         privileged::{
             cause::{Cause, Exception, ExceptionReturn},

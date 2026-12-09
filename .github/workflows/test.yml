@@ -23,8 +23,7 @@ jobs:
             target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.toml') }}
       - uses: plavelo/riscv-toolchain@main
-      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
-      - run: rustup default stable
+      - run: rustup toolchain install
       - run: cargo install cargo-make --locked
       - run: cargo fmt --all -- --check
       - run: cargo clippy -- -D warnings
