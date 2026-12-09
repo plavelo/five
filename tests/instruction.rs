@@ -33,6 +33,7 @@ fn run(name: &str) -> bool {
 }
 
 #[test]
+#[rustfmt::skip]
 fn rv64ui_p_ok() {
     assert!(run("rv64ui-p-add"), "{}", "rv64ui-p-add");
     assert!(run("rv64ui-p-addi"), "{}", "rv64ui-p-addi");
@@ -47,6 +48,7 @@ fn rv64ui_p_ok() {
     assert!(run("rv64ui-p-blt"), "{}", "rv64ui-p-blt");
     assert!(run("rv64ui-p-bltu"), "{}", "rv64ui-p-bltu");
     assert!(run("rv64ui-p-bne"), "{}", "rv64ui-p-bne");
+    assert!(run("rv64ui-p-fence"), "{}", "rv64ui-p-fence");
     assert!(run("rv64ui-p-fence_i"), "{}", "rv64ui-p-fence_i");
     assert!(run("rv64ui-p-jal"), "{}", "rv64ui-p-jal");
     assert!(run("rv64ui-p-jalr"), "{}", "rv64ui-p-jalr");
@@ -80,6 +82,7 @@ fn rv64ui_p_ok() {
     assert!(run("rv64ui-p-srli"), "{}", "rv64ui-p-srli");
     assert!(run("rv64ui-p-srliw"), "{}", "rv64ui-p-srliw");
     assert!(run("rv64ui-p-srlw"), "{}", "rv64ui-p-srlw");
+    assert!(run("rv64ui-p-st_ld"), "{}", "rv64ui-p-st_ld");
     assert!(run("rv64ui-p-sub"), "{}", "rv64ui-p-sub");
     assert!(run("rv64ui-p-subw"), "{}", "rv64ui-p-subw");
     assert!(run("rv64ui-p-sw"), "{}", "rv64ui-p-sw");
@@ -88,6 +91,7 @@ fn rv64ui_p_ok() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn rv64um_p_ok() {
     assert!(run("rv64um-p-div"), "{}", "rv64um-p-div");
     assert!(run("rv64um-p-divu"), "{}", "rv64um-p-divu");
@@ -105,6 +109,7 @@ fn rv64um_p_ok() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn rv64uf_p_ok() {
     assert!(run("rv64uf-p-fadd"), "{}", "rv64uf-p-fadd");
     assert!(run("rv64uf-p-fclass"), "{}", "rv64uf-p-fclass");
@@ -117,4 +122,28 @@ fn rv64uf_p_ok() {
     assert!(run("rv64uf-p-ldst"), "{}", "rv64uf-p-ldst");
     assert!(run("rv64uf-p-move"), "{}", "rv64uf-p-move");
     assert!(run("rv64uf-p-recoding"), "{}", "rv64uf-p-recoding");
+}
+
+#[test]
+#[rustfmt::skip]
+fn rv64si_p_ok() {
+    assert!(run("rv64si-p-csr"), "{}", "rv64si-p-csr");
+    assert!(run("rv64si-p-wfi"), "{}", "rv64si-p-wfi");
+}
+
+#[test]
+#[rustfmt::skip]
+fn rv64mi_p_ok() {
+    assert!(run("rv64mi-p-instret_overflow"), "{}", "rv64mi-p-instret_overflow");
+    assert!(run("rv64mi-p-ld-misaligned"), "{}", "rv64mi-p-ld-misaligned");
+    assert!(run("rv64mi-p-lh-misaligned"), "{}", "rv64mi-p-lh-misaligned");
+    assert!(run("rv64mi-p-lw-misaligned"), "{}", "rv64mi-p-lw-misaligned");
+    assert!(run("rv64mi-p-ma_addr"), "{}", "rv64mi-p-ma_addr");
+    // pmpaddr0 keeps every bit written, so the PMP granularity reads as 4 bytes
+    // and the test only covers that case.
+    assert!(run("rv64mi-p-pmpaddr"), "{}", "rv64mi-p-pmpaddr");
+    assert!(run("rv64mi-p-sd-misaligned"), "{}", "rv64mi-p-sd-misaligned");
+    assert!(run("rv64mi-p-sh-misaligned"), "{}", "rv64mi-p-sh-misaligned");
+    assert!(run("rv64mi-p-sw-misaligned"), "{}", "rv64mi-p-sw-misaligned");
+    assert!(run("rv64mi-p-zicntr"), "{}", "rv64mi-p-zicntr");
 }
