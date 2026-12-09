@@ -1,7 +1,5 @@
 // Supervisor Trap Setup (SRW)
 pub const SSTATUS: u64 = 0x100; // Supervisor status register.
-pub const SEDELEG: u64 = 0x102; // Supervisor exception delegation register.
-pub const SIDELEG: u64 = 0x103; // Supervisor interrupt delegation register.
 pub const SIE: u64 = 0x104; // Supervisor interrupt-enable register.
 pub const STVEC: u64 = 0x105; // Supervisor trap handler base address.
 pub const SCOUNTEREN: u64 = 0x106; // Supervisor counter enable.

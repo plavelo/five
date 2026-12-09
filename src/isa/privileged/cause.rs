@@ -7,19 +7,13 @@ pub enum Cause {
 
 pub enum Interrupt {
     #[allow(dead_code)]
-    UserSoftware,
-    #[allow(dead_code)]
     SupervisorSoftware,
     #[allow(dead_code)]
     MachineSoftware,
     #[allow(dead_code)]
-    UserTimer,
-    #[allow(dead_code)]
     SupervisorTimer,
     #[allow(dead_code)]
     MachineTimer,
-    #[allow(dead_code)]
-    UserExternal,
     #[allow(dead_code)]
     SupervisorExternal,
     #[allow(dead_code)]
@@ -54,7 +48,6 @@ pub enum Exception {
 }
 
 pub enum ExceptionReturn {
-    User,
     Supervisor,
     Machine,
 }
@@ -84,13 +77,10 @@ impl Cause {
 impl Interrupt {
     pub fn to_primitive(&self) -> u64 {
         match self {
-            Self::UserSoftware => 1u64 << 63,
             Self::SupervisorSoftware => 1u64 << 63 | 1,
             Self::MachineSoftware => 1u64 << 63 | 3,
-            Self::UserTimer => 1u64 << 63 | 4,
             Self::SupervisorTimer => 1u64 << 63 | 5,
             Self::MachineTimer => 1u64 << 63 | 7,
-            Self::UserExternal => 1u64 << 63 | 8,
             Self::SupervisorExternal => 1u64 << 63 | 9,
             Self::MachineExternal => 1u64 << 63 | 11,
         }

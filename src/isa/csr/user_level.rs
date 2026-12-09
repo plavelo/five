@@ -1,15 +1,3 @@
-// User Trap Setup (URW)
-pub const USTATUS: u64 = 0x000; // User status register.
-pub const UIE: u64 = 0x004; // User interrupt-enable register.
-pub const UTVEC: u64 = 0x005; // User trap handler base address.
-
-// User Trap Handling (URW)
-pub const USCRATCH: u64 = 0x040; // Scratch register for user trap handlers.
-pub const UEPC: u64 = 0x041; // User exception program counter.
-pub const UCAUSE: u64 = 0x042; // User trap cause.
-pub const UTVAL: u64 = 0x043; // User bad address or instruction.
-pub const UIP: u64 = 0x044; // User interrupt pending.
-
 // User Floating-Point CSRs (URW)
 pub const FFLAGS: u64 = 0x001; // Floating-Point Accrued Exceptions.
 pub const FRM: u64 = 0x002; // Floating-Point Dynamic Rounding Mode.

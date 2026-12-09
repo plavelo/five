@@ -42,8 +42,7 @@ impl Default for SupervisorLevelCsr {
         Self {
             csr: [
                 // Supervisor Trap Setup (SRW)
-                SSTATUS, SEDELEG, SIDELEG, SIE, STVEC, SCOUNTEREN,
-                // Supervisor Trap Handling (SRW)
+                SSTATUS, SIE, STVEC, SCOUNTEREN, // Supervisor Trap Handling (SRW)
                 SSCRATCH, SEPC, SCAUSE, STVAL, SIP,
                 // Supervisor Protection and Translation (SRW)
                 SATP,

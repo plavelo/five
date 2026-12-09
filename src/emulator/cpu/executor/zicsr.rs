@@ -118,6 +118,20 @@ mod tests {
     }
 
     #[test]
+    fn removed_n_extension_csrs_raise_illegal_instruction() {
+        // ustatus, utvec, uepc and sedeleg were removed with the N extension.
+        for address in [0x000, 0x005, 0x041, 0x102] {
+            let mut csr = ControlAndStatusRegister::default();
+            let mut x = IntegerRegister::default();
+            let result = csrrw(&mut csr, &mut x, address);
+            assert!(
+                matches!(result, Err(Cause::Exception(Exception::IllegalInstruction))),
+                "{address:#x}"
+            );
+        }
+    }
+
+    #[test]
     fn known_csr_is_accessed() {
         let mut csr = ControlAndStatusRegister::default();
         let mut x = IntegerRegister::default();

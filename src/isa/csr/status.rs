@@ -3,10 +3,8 @@ use std::ops::Range;
 // Bit ranges of the status register fields. The end is exclusive, so a
 // one-bit field at bit n is n..n + 1.
 
-pub const STATUS_UIE: Range<usize> = 0..1;
 pub const STATUS_SIE: Range<usize> = 1..2;
 pub const STATUS_MIE: Range<usize> = 3..4;
-pub const STATUS_UPIE: Range<usize> = 4..5;
 pub const STATUS_SPIE: Range<usize> = 5..6;
 pub const STATUS_MPIE: Range<usize> = 7..8;
 pub const STATUS_SPP: Range<usize> = 8..9;
