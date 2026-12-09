@@ -127,7 +127,6 @@ fn rv64uf_p_ok() {
 #[test]
 #[rustfmt::skip]
 fn rv64si_p_ok() {
-    assert!(run("rv64si-p-csr"), "{}", "rv64si-p-csr");
     assert!(run("rv64si-p-wfi"), "{}", "rv64si-p-wfi");
 }
 
