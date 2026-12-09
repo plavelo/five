@@ -23,7 +23,6 @@ pub const STATUS_MXR: Range<usize> = 19..20;
 pub const STATUS_TVM: Range<usize> = 20..21;
 #[allow(dead_code)]
 pub const STATUS_TW: Range<usize> = 21..22;
-#[allow(dead_code)]
 pub const STATUS_TSR: Range<usize> = 22..23;
 #[allow(dead_code)]
 pub const STATUS_UXL: Range<usize> = 32..34;
