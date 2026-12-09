@@ -31,9 +31,9 @@ Then, run the tests with the following command.
 ```
 cargo test
 ```
-You can also specify a binary to run the test as follows.
+You can also specify a binary to run the test as follows. five runs as RV64 by default, so pass `--xlen 32` for the rv32 tests.
 ```
-cargo make cli ./riscv-tests/isa/rv32ui-p-add.bin
+cargo make cli -- --xlen 32 ./riscv-tests/isa/rv32ui-p-add.bin
 ```
 
 # Features

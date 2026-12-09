@@ -90,18 +90,13 @@ impl Executor for Rv64iExecutor {
                 Rv64iOpcodeI::Sraiw => {
                     x.writei(rd, ((x.readi(rs1) as i32) >> (imm & MASK_6BIT)) as i64)
                 }
-                Rv64iOpcodeI::Addiw => x.writei(
-                    rd,
-                    extend_sign(x.readi(rs1).wrapping_add(extend_sign(imm, 12)) as u64, 32),
-                ),
-                Rv64iOpcodeI::Lwu => x.writeu(
-                    rd,
-                    bus.load32(x.readi(rs1).wrapping_add(extend_sign(imm, 12)) as u64) as u64,
-                ),
-                Rv64iOpcodeI::Ld => x.writeu(
-                    rd,
-                    bus.load64(x.readi(rs1).wrapping_add(extend_sign(imm, 12)) as u64),
-                ),
+                Rv64iOpcodeI::Addiw => {
+                    x.writei(rd, extend_sign(x.address(rs1, extend_sign(imm, 12)), 32))
+                }
+                Rv64iOpcodeI::Lwu => {
+                    x.writeu(rd, bus.load32(x.address(rs1, extend_sign(imm, 12))) as u64)
+                }
+                Rv64iOpcodeI::Ld => x.writeu(rd, bus.load64(x.address(rs1, extend_sign(imm, 12)))),
             },
             Instruction::TypeS {
                 opcode,
@@ -110,9 +105,7 @@ impl Executor for Rv64iExecutor {
                 rs2,
                 imm,
             } => match opcode {
-                Rv64iOpcodeS::Sd => {
-                    bus.store64(x.readi(rs1).wrapping_add(imm as i64) as u64, x.readu(rs2))
-                }
+                Rv64iOpcodeS::Sd => bus.store64(x.address(rs1, imm as i64), x.readu(rs2)),
             },
             _ => (),
         }

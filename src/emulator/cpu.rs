@@ -5,6 +5,7 @@ mod f;
 mod pc;
 mod trap_handler;
 mod x;
+pub mod xlen;
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -28,6 +29,7 @@ use crate::{
             pc::ProgramCounter,
             trap_handler::*,
             x::IntegerRegister,
+            xlen::Xlen,
         },
     },
     isa::{
@@ -43,6 +45,7 @@ use crate::{
 
 #[derive(Default)]
 pub struct Cpu {
+    xlen: Xlen,
     x: IntegerRegister,
     f: FloatingPointRegister,
     pc: ProgramCounter,
@@ -52,7 +55,18 @@ pub struct Cpu {
 }
 
 impl Cpu {
+    pub fn new(xlen: Xlen) -> Self {
+        Self {
+            xlen,
+            x: IntegerRegister::new(xlen),
+            pc: ProgramCounter::new(xlen),
+            ..Default::default()
+        }
+    }
+
     pub fn run(&mut self, debug: bool, terminator: Option<impl Fn(&Cpu) -> Option<u64>>) -> u64 {
+        // RV64-only instructions are illegal in 32-bit mode.
+        let rv64 = self.xlen == Xlen::X64;
         while self.pc.read() < self.bus.memory.size() {
             let xsnapshot = self.x.snapshot();
             let fsnapshot = self.f.snapshot();
@@ -113,7 +127,7 @@ impl Cpu {
                     &mut self.csr,
                     &mut self.bus,
                 )
-            } else if let Some(decoded) = Rv64iDecoder::decode(instruction) {
+            } else if let Some(decoded) = Rv64iDecoder::decode(instruction).filter(|_| rv64) {
                 if debug {
                     println!("{:x}: {}", address, decoded.describe());
                 }
@@ -139,7 +153,7 @@ impl Cpu {
                     &mut self.csr,
                     &mut self.bus,
                 )
-            } else if let Some(decoded) = Rv64mDecoder::decode(instruction) {
+            } else if let Some(decoded) = Rv64mDecoder::decode(instruction).filter(|_| rv64) {
                 if debug {
                     println!("{:x}: {}", address, decoded.describe());
                 }
@@ -165,7 +179,7 @@ impl Cpu {
                     &mut self.csr,
                     &mut self.bus,
                 )
-            } else if let Some(decoded) = Rv64fDecoder::decode(instruction) {
+            } else if let Some(decoded) = Rv64fDecoder::decode(instruction).filter(|_| rv64) {
                 if debug {
                     println!("{:x}: {}", address, decoded.describe());
                 }

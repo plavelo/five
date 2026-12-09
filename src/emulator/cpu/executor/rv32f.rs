@@ -426,10 +426,7 @@ impl Executor for Rv32fExecutor {
             } => match opcode {
                 Rv32fOpcodeI::Flw => {
                     // Accumulating CSRs: None
-                    f.writes(
-                        rd,
-                        bus.load32(x.readi(rs1).wrapping_add(extend_sign(imm, 12)) as u64),
-                    );
+                    f.writes(rd, bus.load32(x.address(rs1, extend_sign(imm, 12))));
                     Ok(())
                 }
             },
@@ -442,7 +439,7 @@ impl Executor for Rv32fExecutor {
             } => match opcode {
                 Rv32fOpcodeS::Fsw => {
                     // Accumulating CSRs: None
-                    bus.store32(x.readi(rs1).wrapping_add(imm as i64) as u64, f.reads(rs2));
+                    bus.store32(x.address(rs1, imm as i64), f.reads(rs2));
                     Ok(())
                 }
             },
