@@ -2,7 +2,6 @@ use std::fmt;
 
 #[derive(Debug, PartialEq, Copy, Clone)]
 pub enum PrivilegedOpcodeR {
-    Uret,
     Sret,
     Mret,
     Wfi,
@@ -12,7 +11,6 @@ pub enum PrivilegedOpcodeR {
 impl fmt::Display for PrivilegedOpcodeR {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
-            Self::Uret => f.write_str("uret"),
             Self::Sret => f.write_str("sret"),
             Self::Mret => f.write_str("mret"),
             Self::Wfi => f.write_str("wfi"),

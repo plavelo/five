@@ -64,16 +64,6 @@ impl Default for UserLevelCsr {
     fn default() -> Self {
         Self {
             csr: [
-                // User Trap Setup (URW)
-                USTATUS,
-                UIE,
-                UTVEC,
-                // User Trap Handling (URW)
-                USCRATCH,
-                UEPC,
-                UCAUSE,
-                UTVAL,
-                UIP,
                 // User Floating-Point CSRs (URW)
                 FFLAGS,
                 FRM,

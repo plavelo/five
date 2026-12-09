@@ -1,7 +1,7 @@
 use crate::{
     emulator::cpu::csr::{ControlAndStatusRegister, Csr},
     isa::{
-        csr::{machine_level::*, status::*, supervisor_level::*, user_level::*},
+        csr::{machine_level::*, status::*, supervisor_level::*},
         privileged::{
             cause::{Cause, Exception},
             mode::PrivilegeMode,
@@ -10,50 +10,30 @@ use crate::{
 };
 use std::ops::Range;
 
+/// Traps go to M-mode unless medeleg/mideleg delegates them to S-mode. They
+/// never go to U-mode: user-level traps were part of the N extension, which
+/// was removed from the privileged spec in version 1.12.
 fn delegated_privilege_mode(csr: &mut ControlAndStatusRegister, cause: &Cause) -> PrivilegeMode {
-    let m_addr = if cause.is_interrupt() {
+    let deleg_address = if cause.is_interrupt() {
         MIDELEG
     } else {
         MEDELEG
     };
-    let s_addr = if cause.is_interrupt() {
-        SIDELEG
-    } else {
-        SEDELEG
-    };
     let code = cause.exception_code();
-    if ((csr.csrrs(m_addr, 0) >> code) & 1) == 0 {
+    if ((csr.csrrs(deleg_address, 0) >> code) & 1) == 0 {
         PrivilegeMode::Machine
-    } else if ((csr.csrrs(s_addr, 0) >> code) & 1) == 0 {
-        PrivilegeMode::Supervisor
     } else {
-        PrivilegeMode::User
+        PrivilegeMode::Supervisor
     }
 }
 
-fn select_address(
-    privilege_mode: &PrivilegeMode,
-    m_address: u64,
-    s_address: u64,
-    u_address: u64,
-) -> u64 {
+/// Picks the M-mode or S-mode variant of a trap CSR or status field.
+/// Only M-mode and S-mode take traps or execute xRET.
+fn select<T>(privilege_mode: &PrivilegeMode, m: T, s: T) -> T {
     match privilege_mode {
-        PrivilegeMode::Machine => m_address,
-        PrivilegeMode::Supervisor => s_address,
-        PrivilegeMode::User => u_address,
-    }
-}
-
-fn select_status_field(
-    privilege_mode: &PrivilegeMode,
-    m_field: Range<usize>,
-    s_field: Range<usize>,
-    u_field: Range<usize>,
-) -> Range<usize> {
-    match privilege_mode {
-        PrivilegeMode::Machine => m_field,
-        PrivilegeMode::Supervisor => s_field,
-        PrivilegeMode::User => u_field,
+        PrivilegeMode::Machine => m,
+        PrivilegeMode::Supervisor => s,
+        PrivilegeMode::User => unreachable!("U-mode neither takes traps nor executes xRET"),
     }
 }
 
@@ -112,48 +92,39 @@ fn handle_trap(
 ) -> (PrivilegeMode, u64) {
     let next_privilege_mode = delegated_privilege_mode(csr, cause);
     // set cause register
-    let cause_address = select_address(&next_privilege_mode, MCAUSE, SCAUSE, UCAUSE);
+    let cause_address = select(&next_privilege_mode, MCAUSE, SCAUSE);
     csr.csrrw(cause_address, cause.to_primitive());
 
     // set exception program counter
-    let epc_address = select_address(&next_privilege_mode, MEPC, SEPC, UEPC);
+    let epc_address = select(&next_privilege_mode, MEPC, SEPC);
     csr.csrrw(epc_address, pc_address);
 
     // set trap value register
-    let tval_address = select_address(&next_privilege_mode, MTVAL, STVAL, UTVAL);
+    let tval_address = select(&next_privilege_mode, MTVAL, STVAL);
     let tval = select_tval(cause, pc_address, instruction);
     csr.csrrw(tval_address, tval);
 
     // set previous privilege
-    let status_address = select_address(&next_privilege_mode, MSTATUS, SSTATUS, USTATUS);
-    match next_privilege_mode {
-        PrivilegeMode::Machine => update_status_field(
-            csr,
-            status_address,
-            &STATUS_MPP,
-            current_privilege_mode as u64,
-        ),
-        PrivilegeMode::Supervisor => update_status_field(
-            csr,
-            status_address,
-            &STATUS_SPP,
-            current_privilege_mode as u64,
-        ),
-        PrivilegeMode::User => {}
-    }
+    let status_address = select(&next_privilege_mode, MSTATUS, SSTATUS);
+    let pp_field = select(&next_privilege_mode, STATUS_MPP, STATUS_SPP);
+    update_status_field(
+        csr,
+        status_address,
+        &pp_field,
+        current_privilege_mode as u64,
+    );
 
     // set previous interrupt enable
-    let ie_field = select_status_field(&next_privilege_mode, STATUS_MIE, STATUS_SIE, STATUS_UIE);
+    let ie_field = select(&next_privilege_mode, STATUS_MIE, STATUS_SIE);
     let ie = read_status_field(csr, status_address, &ie_field);
-    let pie_field =
-        select_status_field(&next_privilege_mode, STATUS_MPIE, STATUS_SPIE, STATUS_UPIE);
+    let pie_field = select(&next_privilege_mode, STATUS_MPIE, STATUS_SPIE);
     update_status_field(csr, status_address, &pie_field, ie);
 
     // disable interrupt enable
     update_status_field(csr, status_address, &ie_field, 0);
 
     // set pc to trap-vector base-address register
-    let tvec_address = select_address(&next_privilege_mode, MTVEC, STVEC, UTVEC);
+    let tvec_address = select(&next_privilege_mode, MTVEC, STVEC);
     let tvec = csr.csrrs(tvec_address, 0);
     (next_privilege_mode, tvec)
 }
@@ -162,16 +133,11 @@ fn handle_exception_return(
     current_privilege_mode: PrivilegeMode,
     csr: &mut ControlAndStatusRegister,
 ) -> (PrivilegeMode, u64) {
-    let status_address = select_address(&current_privilege_mode, MSTATUS, SSTATUS, USTATUS);
+    let status_address = select(&current_privilege_mode, MSTATUS, SSTATUS);
 
     // restore interrupt enable
-    let pie_field = select_status_field(
-        &current_privilege_mode,
-        STATUS_MPIE,
-        STATUS_SPIE,
-        STATUS_UPIE,
-    );
-    let ie_field = select_status_field(&current_privilege_mode, STATUS_MIE, STATUS_SIE, STATUS_UIE);
+    let pie_field = select(&current_privilege_mode, STATUS_MPIE, STATUS_SPIE);
+    let ie_field = select(&current_privilege_mode, STATUS_MIE, STATUS_SIE);
     let pie = read_status_field(csr, status_address, &pie_field);
     update_status_field(csr, status_address, &ie_field, pie);
 
@@ -179,25 +145,14 @@ fn handle_exception_return(
     update_status_field(csr, status_address, &pie_field, 1);
 
     // read previous privilege
-    let pp = match current_privilege_mode {
-        PrivilegeMode::Machine => {
-            PrivilegeMode::from_primitive(read_status_field(csr, status_address, &STATUS_MPP))
-        }
-        PrivilegeMode::Supervisor => {
-            PrivilegeMode::from_primitive(read_status_field(csr, status_address, &STATUS_SPP))
-        }
-        PrivilegeMode::User => PrivilegeMode::User,
-    };
+    let pp_field = select(&current_privilege_mode, STATUS_MPP, STATUS_SPP);
+    let pp = PrivilegeMode::from_primitive(read_status_field(csr, status_address, &pp_field));
 
-    // set 0 to previous privilege
-    match current_privilege_mode {
-        PrivilegeMode::Machine => update_status_field(csr, status_address, &STATUS_MPP, 0),
-        PrivilegeMode::Supervisor => update_status_field(csr, status_address, &STATUS_SPP, 0),
-        PrivilegeMode::User => {}
-    };
+    // set U-mode to previous privilege
+    update_status_field(csr, status_address, &pp_field, PrivilegeMode::User as u64);
 
     // read exception program counter
-    let epc_address = select_address(&current_privilege_mode, MEPC, SEPC, UEPC);
+    let epc_address = select(&current_privilege_mode, MEPC, SEPC);
     let epc = csr.csrrs(epc_address, 0);
 
     (pp, epc)
@@ -256,5 +211,32 @@ mod tests {
         assert_eq!(pc, 0x8000_0100);
         // MIE is restored from MPIE, MPIE is set, and MPP becomes U.
         assert_eq!(csr.read(MSTATUS) & (MIE | MPIE | MPP), MIE | MPIE);
+    }
+
+    #[test]
+    fn delegated_trap_goes_to_supervisor_mode_and_returns() {
+        const SIE: u64 = 1 << 1;
+        const SPIE: u64 = 1 << 5;
+        const SPP: u64 = 1 << 8;
+        let mut csr = ControlAndStatusRegister::default();
+        // Delegate environment calls from U-mode (exception code 8) to S-mode.
+        csr.write(MEDELEG, 1 << 8);
+        csr.write(STVEC, 0x8000_0200);
+        csr.write(SSTATUS, SIE);
+
+        let cause = Cause::Exception(Exception::EnvironmentCallFromUserMode);
+        let (prv, pc) = handle_cause(&cause, 0x8000_0100, 0, PrivilegeMode::User, &mut csr);
+        assert!(prv == PrivilegeMode::Supervisor);
+        assert_eq!(pc, 0x8000_0200);
+        assert_eq!(csr.read(SEPC), 0x8000_0100);
+        assert_eq!(csr.read(SCAUSE), 8);
+        // SPP holds U-mode (0), SPIE the previous SIE, and SIE is cleared.
+        assert_eq!(csr.read(SSTATUS) & (SIE | SPIE | SPP), SPIE);
+
+        let ret = Cause::ExceptionReturn(ExceptionReturn::Supervisor);
+        let (prv, pc) = handle_cause(&ret, 0, 0, PrivilegeMode::Supervisor, &mut csr);
+        assert!(prv == PrivilegeMode::User);
+        assert_eq!(pc, 0x8000_0100);
+        assert_eq!(csr.read(SSTATUS) & (SIE | SPIE | SPP), SIE | SPIE);
     }
 }

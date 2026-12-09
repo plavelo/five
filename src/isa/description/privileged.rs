@@ -37,12 +37,6 @@ impl Describer
                 rs2,
                 funct7: _,
             } => match opcode {
-                PrivilegedOpcodeR::Uret => (
-                    "User-mode Exception Return",
-                    "uret".to_string(),
-                    "uret",
-                    "ExceptionReturn(User)",
-                ),
                 PrivilegedOpcodeR::Sret => (
                     "Supervisor-mode Exception Return",
                     "sret".to_string(),

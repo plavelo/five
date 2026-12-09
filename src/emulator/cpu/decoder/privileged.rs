@@ -40,10 +40,6 @@ impl Decoder for PrivilegedDecoder {
             0b1110011 => Self::decode_r(
                 match funct3 {
                     0b000 => match funct7 {
-                        0b0000000 => match rs2 {
-                            0b00010 => Some(PrivilegedOpcodeR::Uret),
-                            _ => None,
-                        },
                         0b0001000 => match rs2 {
                             0b00010 => Some(PrivilegedOpcodeR::Sret),
                             0b00101 => Some(PrivilegedOpcodeR::Wfi),
@@ -62,5 +58,37 @@ impl Decoder for PrivilegedDecoder {
             ),
             _ => None,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sret_and_mret_are_decoded() {
+        let sret = PrivilegedDecoder::decode(0x1020_0073).unwrap();
+        assert!(matches!(
+            sret,
+            Instruction::TypeR {
+                opcode: PrivilegedOpcodeR::Sret,
+                ..
+            }
+        ));
+        let mret = PrivilegedDecoder::decode(0x3020_0073).unwrap();
+        assert!(matches!(
+            mret,
+            Instruction::TypeR {
+                opcode: PrivilegedOpcodeR::Mret,
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn uret_is_not_decoded() {
+        // uret was part of the N extension, which has been removed from the
+        // spec, so its encoding is now an illegal instruction.
+        assert!(PrivilegedDecoder::decode(0x0020_0073).is_none());
     }
 }

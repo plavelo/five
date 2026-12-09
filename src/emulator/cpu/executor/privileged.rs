@@ -56,13 +56,6 @@ impl Executor for PrivilegedExecutor {
             funct7: _,
         } = instruction;
         match opcode {
-            PrivilegedOpcodeR::Uret => {
-                if prv == &PrivilegeMode::User {
-                    Err(Cause::ExceptionReturn(ExceptionReturn::User))
-                } else {
-                    Err(Cause::Exception(Exception::IllegalInstruction))
-                }
-            }
             PrivilegedOpcodeR::Sret => {
                 if prv == &PrivilegeMode::Supervisor {
                     Err(Cause::ExceptionReturn(ExceptionReturn::Supervisor))
