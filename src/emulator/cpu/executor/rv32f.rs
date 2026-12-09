@@ -225,12 +225,9 @@ impl Executor for Rv32fExecutor {
                     }
                     Rv32fOpcodeR::FsqrtS => {
                         // Accumulating CSRs: frm, NV, NX
-                        // However, it is not supported by the library
-                        f.writes(
-                            rd,
-                            Single::from_f32(Single::decode(f.reads(rs1)).to_f32().sqrt()).bits(),
-                        );
-                        None
+                        let result = Single::decode(f.reads(rs1)).sqrt(rm);
+                        f.writes(rd, result.bits());
+                        Some(result.fflags())
                     }
                     Rv32fOpcodeR::FsgnjS => {
                         // Accumulating CSRs: None
