@@ -132,6 +132,7 @@ fn rv64uf_p_ok() {
 #[test]
 #[rustfmt::skip]
 fn rv64si_p_ok() {
+    assert!(run("rv64si-p-scall"), "{}", "rv64si-p-scall");
     assert!(run("rv64si-p-wfi"), "{}", "rv64si-p-wfi");
 }
 
@@ -146,6 +147,7 @@ fn rv64mi_p_ok() {
     // pmpaddr0 keeps every bit written, so the PMP granularity reads as 4 bytes
     // and the test only covers that case.
     assert!(run("rv64mi-p-pmpaddr"), "{}", "rv64mi-p-pmpaddr");
+    assert!(run("rv64mi-p-scall"), "{}", "rv64mi-p-scall");
     assert!(run("rv64mi-p-sd-misaligned"), "{}", "rv64mi-p-sd-misaligned");
     assert!(run("rv64mi-p-sh-misaligned"), "{}", "rv64mi-p-sh-misaligned");
     assert!(run("rv64mi-p-sw-misaligned"), "{}", "rv64mi-p-sw-misaligned");
@@ -231,6 +233,8 @@ fn rv32uf_p_ok() {
 #[test]
 #[rustfmt::skip]
 fn rv32si_p_ok() {
+    assert!(run("rv32si-p-csr"), "{}", "rv32si-p-csr");
+    assert!(run("rv32si-p-scall"), "{}", "rv32si-p-scall");
     assert!(run("rv32si-p-wfi"), "{}", "rv32si-p-wfi");
 }
 
@@ -244,6 +248,7 @@ fn rv32mi_p_ok() {
     // pmpaddr0 keeps every bit written, so the PMP granularity reads as 4 bytes
     // and the test only covers that case.
     assert!(run("rv32mi-p-pmpaddr"), "{}", "rv32mi-p-pmpaddr");
+    assert!(run("rv32mi-p-scall"), "{}", "rv32mi-p-scall");
     assert!(run("rv32mi-p-sh-misaligned"), "{}", "rv32mi-p-sh-misaligned");
     assert!(run("rv32mi-p-shamt"), "{}", "rv32mi-p-shamt");
     assert!(run("rv32mi-p-sw-misaligned"), "{}", "rv32mi-p-sw-misaligned");
