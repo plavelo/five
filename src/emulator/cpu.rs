@@ -186,10 +186,10 @@ impl Cpu {
                 self.dump(xsnapshot, fsnapshot);
             }
 
-            if let Some(ref func) = terminator {
-                if let Some(result) = func(self) {
-                    return result;
-                }
+            if let Some(ref func) = terminator
+                && let Some(result) = func(self)
+            {
+                return result;
             }
 
             // handle the trap
