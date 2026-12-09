@@ -4,7 +4,7 @@ use crate::{
         bus::SystemBus,
         cpu::{
             csr::ControlAndStatusRegister, executor::Executor, f::FloatingPointRegister,
-            pc::ProgramCounter, x::IntegerRegister,
+            pc::ProgramCounter, x::IntegerRegister, xlen::Xlen,
         },
     },
     isa::{
@@ -57,15 +57,18 @@ impl Executor for Rv32iExecutor {
                 funct7: _,
             } => match opcode {
                 Rv32iOpcodeR::Sll => {
-                    x.writeu(rd, x.readu(rs1) << shift_amount(x.readu(rs2)));
+                    let shamt = x.xlen().shift_amount(x.readu(rs2));
+                    x.writeu(rd, x.readu(rs1) << shamt);
                     Ok(())
                 }
                 Rv32iOpcodeR::Srl => {
-                    x.writeu(rd, x.readu(rs1) >> shift_amount(x.readu(rs2)));
+                    let shamt = x.xlen().shift_amount(x.readu(rs2));
+                    x.writeu(rd, x.read_zero_extended(rs1) >> shamt);
                     Ok(())
                 }
                 Rv32iOpcodeR::Sra => {
-                    x.writei(rd, x.readi(rs1) >> shift_amount(x.readu(rs2)));
+                    let shamt = x.xlen().shift_amount(x.readu(rs2));
+                    x.writei(rd, x.readi(rs1) >> shamt);
                     Ok(())
                 }
                 Rv32iOpcodeR::Add => {
@@ -105,14 +108,17 @@ impl Executor for Rv32iExecutor {
                 imm,
             } => match opcode {
                 Rv32iOpcodeI::Slli => {
+                    check_shamt(x.xlen(), imm)?;
                     x.writeu(rd, x.readu(rs1) << shift_amount(imm));
                     Ok(())
                 }
                 Rv32iOpcodeI::Srli => {
-                    x.writeu(rd, x.readu(rs1) >> shift_amount(imm));
+                    check_shamt(x.xlen(), imm)?;
+                    x.writeu(rd, x.read_zero_extended(rs1) >> shift_amount(imm));
                     Ok(())
                 }
                 Rv32iOpcodeI::Srai => {
+                    check_shamt(x.xlen(), imm)?;
                     x.writei(rd, x.readi(rs1) >> shift_amount(imm));
                     Ok(())
                 }
@@ -162,47 +168,29 @@ impl Executor for Rv32iExecutor {
                 Rv32iOpcodeI::Lb => {
                     x.writei(
                         rd,
-                        extend_sign(
-                            bus.load8(x.readi(rs1).wrapping_add(extend_sign(imm, 12)) as u64)
-                                as u64,
-                            8,
-                        ),
+                        extend_sign(bus.load8(x.address(rs1, extend_sign(imm, 12))) as u64, 8),
                     );
                     Ok(())
                 }
                 Rv32iOpcodeI::Lh => {
                     x.writei(
                         rd,
-                        extend_sign(
-                            bus.load16(x.readi(rs1).wrapping_add(extend_sign(imm, 12)) as u64)
-                                as u64,
-                            16,
-                        ),
+                        extend_sign(bus.load16(x.address(rs1, extend_sign(imm, 12))) as u64, 16),
                     );
                     Ok(())
                 }
                 Rv32iOpcodeI::Lbu => {
-                    x.writeu(
-                        rd,
-                        bus.load8(x.readi(rs1).wrapping_add(extend_sign(imm, 12)) as u64) as u64,
-                    );
+                    x.writeu(rd, bus.load8(x.address(rs1, extend_sign(imm, 12))) as u64);
                     Ok(())
                 }
                 Rv32iOpcodeI::Lhu => {
-                    x.writeu(
-                        rd,
-                        bus.load16(x.readi(rs1).wrapping_add(extend_sign(imm, 12)) as u64) as u64,
-                    );
+                    x.writeu(rd, bus.load16(x.address(rs1, extend_sign(imm, 12))) as u64);
                     Ok(())
                 }
                 Rv32iOpcodeI::Lw => {
                     x.writei(
                         rd,
-                        extend_sign(
-                            bus.load32(x.readi(rs1).wrapping_add(extend_sign(imm, 12)) as u64)
-                                as u64,
-                            32,
-                        ),
+                        extend_sign(bus.load32(x.address(rs1, extend_sign(imm, 12))) as u64, 32),
                     );
                     Ok(())
                 }
@@ -215,24 +203,15 @@ impl Executor for Rv32iExecutor {
                 imm,
             } => match opcode {
                 Rv32iOpcodeS::Sb => {
-                    bus.store8(
-                        x.readi(rs1).wrapping_add(extend_sign(imm, 12)) as u64,
-                        x.readu(rs2) as u8,
-                    );
+                    bus.store8(x.address(rs1, extend_sign(imm, 12)), x.readu(rs2) as u8);
                     Ok(())
                 }
                 Rv32iOpcodeS::Sh => {
-                    bus.store16(
-                        x.readi(rs1).wrapping_add(extend_sign(imm, 12)) as u64,
-                        x.readu(rs2) as u16,
-                    );
+                    bus.store16(x.address(rs1, extend_sign(imm, 12)), x.readu(rs2) as u16);
                     Ok(())
                 }
                 Rv32iOpcodeS::Sw => {
-                    bus.store32(
-                        x.readi(rs1).wrapping_add(extend_sign(imm, 12)) as u64,
-                        x.readu(rs2) as u32,
-                    );
+                    bus.store32(x.address(rs1, extend_sign(imm, 12)), x.readu(rs2) as u32);
                     Ok(())
                 }
             },
@@ -304,5 +283,14 @@ impl Executor for Rv32iExecutor {
                 }
             },
         }
+    }
+}
+
+/// In RV32, an immediate shift with shamt[5] set is reserved and illegal.
+fn check_shamt(xlen: Xlen, imm: u64) -> Result<(), Cause> {
+    if xlen == Xlen::X32 && imm & 0x20 != 0 {
+        Err(Cause::Exception(Exception::IllegalInstruction))
+    } else {
+        Ok(())
     }
 }

@@ -53,17 +53,22 @@ impl Executor for Rv32mExecutor {
         } = instruction;
         match opcode {
             Rv32mOpcodeR::Mul => x.writeu(rd, x.readu(rs1).wrapping_mul(x.readu(rs2))),
+            // The high XLEN bits of the 2*XLEN-bit product.
             Rv32mOpcodeR::Mulh => x.writeu(
                 rd,
-                ((x.readi(rs1) as i128).wrapping_mul(x.readi(rs2) as i128) >> 64) as u64,
+                ((x.readi(rs1) as i128).wrapping_mul(x.readi(rs2) as i128) >> x.xlen().bits())
+                    as u64,
             ),
             Rv32mOpcodeR::Mulhsu => x.writeu(
                 rd,
-                ((x.readi(rs1) as i128).wrapping_mul(x.readu(rs2) as i128) >> 64) as u64,
+                ((x.readi(rs1) as i128).wrapping_mul(x.read_zero_extended(rs2) as i128)
+                    >> x.xlen().bits()) as u64,
             ),
             Rv32mOpcodeR::Mulhu => x.writeu(
                 rd,
-                ((x.readu(rs1) as u128).wrapping_mul(x.readu(rs2) as u128) >> 64) as u64,
+                ((x.read_zero_extended(rs1) as u128)
+                    .wrapping_mul(x.read_zero_extended(rs2) as u128)
+                    >> x.xlen().bits()) as u64,
             ),
             Rv32mOpcodeR::Div => {
                 let dividend = x.readi(rs1);
@@ -78,8 +83,8 @@ impl Executor for Rv32mExecutor {
                 )
             }
             Rv32mOpcodeR::Divu => {
-                let dividend = x.readu(rs1);
-                let divisor = x.readu(rs2);
+                let dividend = x.read_zero_extended(rs1);
+                let divisor = x.read_zero_extended(rs2);
                 x.writeu(
                     rd,
                     if divisor == 0 {
@@ -102,8 +107,8 @@ impl Executor for Rv32mExecutor {
                 )
             }
             Rv32mOpcodeR::Remu => {
-                let dividend = x.readu(rs1);
-                let divisor = x.readu(rs2);
+                let dividend = x.read_zero_extended(rs1);
+                let divisor = x.read_zero_extended(rs2);
                 x.writeu(
                     rd,
                     if divisor == 0 {

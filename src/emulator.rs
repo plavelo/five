@@ -3,7 +3,7 @@ pub mod cpu;
 
 use crate::emulator::{
     bus::{Size, memory::MEMORY_BASE_ADDRESS},
-    cpu::Cpu,
+    cpu::{Cpu, xlen::Xlen},
 };
 use std::fs::File;
 use std::io::{BufReader, Read, Result};
@@ -14,6 +14,12 @@ pub struct Emulator {
 }
 
 impl Emulator {
+    pub fn new(xlen: Xlen) -> Self {
+        Self {
+            cpu: Cpu::new(xlen),
+        }
+    }
+
     pub fn load(&mut self, file: File) -> Result<()> {
         let buffer = BufReader::new(file);
         for (address, byte) in buffer.bytes().enumerate() {

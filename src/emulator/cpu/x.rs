@@ -1,20 +1,38 @@
 use crate::isa::register::{SP, ZERO};
-use crate::{emulator::bus::memory::MEMORY_SIZE, isa::register::xname};
+use crate::{
+    emulator::{bus::memory::MEMORY_SIZE, cpu::xlen::Xlen},
+    isa::register::xname,
+};
 use std::fmt;
 
 pub struct IntegerRegister {
     x: [u64; 32],
+    xlen: Xlen,
 }
 
 impl Default for IntegerRegister {
     fn default() -> Self {
-        let mut x = [0; 32];
-        x[SP] = MEMORY_SIZE;
-        Self { x }
+        Self::new(Xlen::default())
     }
 }
 
 impl IntegerRegister {
+    pub fn new(xlen: Xlen) -> Self {
+        let mut x = [0; 32];
+        x[SP] = xlen.sign_extend(MEMORY_SIZE);
+        Self { x, xlen }
+    }
+
+    pub fn xlen(&self) -> Xlen {
+        self.xlen
+    }
+
+    /// The address `x[register] + offset`, wrapped to XLEN bits.
+    pub fn address(&self, register: usize, offset: i64) -> u64 {
+        self.xlen
+            .zero_extend(self.readi(register).wrapping_add(offset) as u64)
+    }
+
     pub fn readi(&self, register: usize) -> i64 {
         self.x[register] as i64
     }
@@ -23,15 +41,20 @@ impl IntegerRegister {
         self.x[register]
     }
 
+    /// The register value as an unsigned XLEN-bit number.
+    pub fn read_zero_extended(&self, register: usize) -> u64 {
+        self.xlen.zero_extend(self.x[register])
+    }
+
     pub fn writei(&mut self, register: usize, value: i64) {
         if register != ZERO {
-            self.x[register] = value as u64;
+            self.x[register] = self.xlen.sign_extend(value as u64);
         }
     }
 
     pub fn writeu(&mut self, register: usize, value: u64) {
         if register != ZERO {
-            self.x[register] = value;
+            self.x[register] = self.xlen.sign_extend(value);
         }
     }
 
@@ -130,5 +153,30 @@ impl fmt::Display for IntegerRegister {
             )
             .as_str(),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rv32_writes_are_sign_extended() {
+        let mut x = IntegerRegister::new(Xlen::X32);
+        x.writeu(1, 0xffff_ffff);
+        assert_eq!(x.readu(1), u64::MAX);
+        assert_eq!(x.read_zero_extended(1), 0xffff_ffff);
+        x.writeu(1, 0x1_0000_0001);
+        assert_eq!(x.readu(1), 1);
+    }
+
+    #[test]
+    fn rv32_addresses_wrap_at_32_bits() {
+        let mut x = IntegerRegister::new(Xlen::X32);
+        // 0x80000000 is held as 0xffffffff80000000.
+        x.writeu(1, 0x8000_0000);
+        assert_eq!(x.address(1, 4), 0x8000_0004);
+        x.writeu(1, 0xffff_fffc);
+        assert_eq!(x.address(1, 8), 4);
     }
 }
