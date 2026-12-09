@@ -19,12 +19,9 @@ cargo make cli <path-to-binary>
 ```
 
 # Testing
-In order to run the tests, you'll need [RISC-V toolchain](https://static.dev.sifive.com/dev-tools/riscv64-unknown-elf-gcc-8.1.0-2019.01.0-x86_64-linux-ubuntu14.tar.gz).
+In order to run the tests, you'll need a RISC-V toolchain (`riscv64-unknown-elf-gcc`). The current riscv-tests use recent extensions, so an old toolchain cannot build them. GCC 14.2 is known to work. On Ubuntu, install it with:
 ```
-curl -o toolchain.tar.gz https://static.dev.sifive.com/dev-tools/riscv64-unknown-elf-gcc-8.1.0-2019.01.0-x86_64-linux-ubuntu14.tar.gz
-sudo mkdir /opt/riscv
-sudo tar xfz toolchain.tar.gz --strip-components 1 -C /opt/riscv
-export PATH=/opt/riscv/bin:$PATH
+sudo apt install gcc-riscv64-unknown-elf
 ```
 Build RISC-V executable binaries for testing.
 ```

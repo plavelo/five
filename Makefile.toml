@@ -5,8 +5,14 @@ TESTS_DIR = "${CARGO_MAKE_WORKING_DIRECTORY}/riscv-tests/isa"
 script = [
     "git submodule update --init --recursive riscv-tests",
     "cd ${TESTS_DIR}",
-    "make -j8 -s",
+    # five has no virtual memory yet, so build only the -p (physical memory)
+    # variants by emptying every *_v_tests list. riscv-tests builds the rv64
+    # and rv32 tests in separate runs selected by XLEN.
+    "NO_V_TESTS=$(sed -n 's/^\\([a-z0-9_]*_v_tests\\) *=.*/\\1=/p' */Makefrag)",
+    "make -j8 -s XLEN=64 $NO_V_TESTS",
+    "make -j8 -s XLEN=32 $NO_V_TESTS",
     "find . -maxdepth 1 -not -type d -name 'rv*' -printf '%f\n' | grep -v '\\.' | xargs -I {} riscv64-unknown-elf-objcopy -O binary {} {}.bin",
+    "rm -f ${CARGO_MAKE_WORKING_DIRECTORY}/tests/isa/*.bin",
     "cp ${TESTS_DIR}/*.bin ${CARGO_MAKE_WORKING_DIRECTORY}/tests/isa/"
 ]
 
