@@ -31,6 +31,9 @@ impl Executor for PrivilegedExecutor {
     type OpcodeU = PrivilegedOpcodeU;
     type OpcodeJ = PrivilegedOpcodeJ;
 
+    // Instruction types this executor does not use are uninhabited, so the
+    // `if let` below always matches.
+    #[allow(irrefutable_let_patterns)]
     fn execute(
         instruction: Instruction<
             PrivilegedOpcodeR,
