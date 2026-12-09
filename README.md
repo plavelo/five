@@ -43,7 +43,7 @@ cargo make cli ./riscv-tests/isa/rv32ui-p-add.bin
 * [ ] 32-bit/64-bit ISA
   * [x] RV32I/RV64I (except fence/ebreak)
   * [x] RV32M/RV64M
-  * [x] RV32F/RV64F (except fsqrt.s)
+  * [x] RV32F/RV64F
   * [ ] RV32D/RV64D
   * [ ] RV32A/RV64A
   * [ ] RV32C/RV64C
