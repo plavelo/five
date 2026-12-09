@@ -4,6 +4,9 @@ version = "0.1.1"
 authors = ["plavelo <plastic.velocity@gmail.com>"]
 edition = "2024"
 
+[workspace]
+members = ["cli"]
+
 [lib]
 crate-type = ["cdylib", "rlib"]
 

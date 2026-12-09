@@ -1,3 +1,7 @@
+[config]
+# Run tasks once at the root instead of in each workspace member.
+default_to_workspace = false
+
 [env]
 TESTS_DIR = "${CARGO_MAKE_WORKING_DIRECTORY}/riscv-tests/isa"
 
