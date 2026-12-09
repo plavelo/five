@@ -27,6 +27,9 @@ impl Executor for Rv32mExecutor {
     type OpcodeU = Rv32mOpcodeU;
     type OpcodeJ = Rv32mOpcodeJ;
 
+    // Instruction types this executor does not use are uninhabited, so the
+    // `if let` below always matches.
+    #[allow(irrefutable_let_patterns)]
     fn execute(
         instruction: Instruction<
             Rv32mOpcodeR,

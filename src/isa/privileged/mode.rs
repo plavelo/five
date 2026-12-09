@@ -1,14 +1,9 @@
-#[derive(Copy, Clone, PartialEq)]
+#[derive(Copy, Clone, PartialEq, Default)]
 pub enum PrivilegeMode {
     User = 0b00,
     Supervisor = 0b01,
+    #[default]
     Machine = 0b11,
-}
-
-impl Default for PrivilegeMode {
-    fn default() -> Self {
-        PrivilegeMode::Machine
-    }
 }
 
 impl PrivilegeMode {
