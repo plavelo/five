@@ -31,6 +31,9 @@ impl Executor for ZicsrExecutor {
     type OpcodeU = ZicsrOpcodeU;
     type OpcodeJ = ZicsrOpcodeJ;
 
+    // Instruction types this executor does not use are uninhabited, so the
+    // `if let` below always matches.
+    #[allow(irrefutable_let_patterns)]
     fn execute(
         instruction: Instruction<
             ZicsrOpcodeR,
