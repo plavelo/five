@@ -1,7 +1,7 @@
 use five::{
     emulator::{
-        cpu::{csr::Csr, Cpu},
         Emulator,
+        cpu::{Cpu, csr::Csr},
     },
     isa::csr::user_level::CYCLE,
 };
@@ -22,11 +22,7 @@ fn run(name: &str) -> bool {
             return Some(0);
         }
         let value = cpu.bus.load64(0x80001000);
-        if value == 1 {
-            Some(1)
-        } else {
-            None
-        }
+        if value == 1 { Some(1) } else { None }
     });
     if let Ok(f) = file {
         let _ = emulator.load(f);

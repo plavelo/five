@@ -1,5 +1,5 @@
 use crate::{
-    bitops::{extend_sign, MASK_5BIT, MASK_6BIT},
+    bitops::{MASK_5BIT, MASK_6BIT, extend_sign},
     emulator::{
         bus::SystemBus,
         cpu::{
@@ -9,10 +9,10 @@ use crate::{
     },
     isa::{
         instruction::{
+            Instruction,
             rv64i::{
                 Rv64iOpcodeB, Rv64iOpcodeI, Rv64iOpcodeJ, Rv64iOpcodeR, Rv64iOpcodeS, Rv64iOpcodeU,
             },
-            Instruction,
         },
         privileged::{cause::Cause, mode::PrivilegeMode},
     },

@@ -2,7 +2,7 @@ mod bus;
 pub mod cpu;
 
 use crate::emulator::{
-    bus::{memory::MEMORY_BASE_ADDRESS, Size},
+    bus::{Size, memory::MEMORY_BASE_ADDRESS},
     cpu::Cpu,
 };
 use std::fs::File;

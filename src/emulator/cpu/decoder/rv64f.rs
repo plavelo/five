@@ -1,10 +1,10 @@
 use crate::{
     emulator::cpu::decoder::{Decoder, MASK_5BIT, MASK_7BIT},
     isa::instruction::{
+        Instruction,
         rv64f::{
             Rv64fOpcodeB, Rv64fOpcodeI, Rv64fOpcodeJ, Rv64fOpcodeR, Rv64fOpcodeS, Rv64fOpcodeU,
         },
-        Instruction,
     },
 };
 

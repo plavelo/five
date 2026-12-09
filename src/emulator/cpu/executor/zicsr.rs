@@ -12,10 +12,10 @@ use crate::{
     },
     isa::{
         instruction::{
+            Instruction,
             zicsr::{
                 ZicsrOpcodeB, ZicsrOpcodeI, ZicsrOpcodeJ, ZicsrOpcodeR, ZicsrOpcodeS, ZicsrOpcodeU,
             },
-            Instruction,
         },
         privileged::{cause::Cause, mode::PrivilegeMode},
     },
@@ -31,9 +31,6 @@ impl Executor for ZicsrExecutor {
     type OpcodeU = ZicsrOpcodeU;
     type OpcodeJ = ZicsrOpcodeJ;
 
-    // Instruction types this executor does not use are uninhabited, so the
-    // `if let` below always matches.
-    #[allow(irrefutable_let_patterns)]
     fn execute(
         instruction: Instruction<
             ZicsrOpcodeR,
@@ -50,22 +47,20 @@ impl Executor for ZicsrExecutor {
         csr: &mut ControlAndStatusRegister,
         _: &mut SystemBus,
     ) -> Result<(), Cause> {
-        if let Instruction::TypeI {
+        let Instruction::TypeI {
             opcode,
             rd,
             funct3: _,
             rs1,
             imm,
-        } = instruction
-        {
-            match opcode {
-                ZicsrOpcodeI::Csrrw => x.writeu(rd, csr.csrrw(imm & MASK_12BIT, x.readu(rs1))),
-                ZicsrOpcodeI::Csrrs => x.writeu(rd, csr.csrrs(imm & MASK_12BIT, x.readu(rs1))),
-                ZicsrOpcodeI::Csrrc => x.writeu(rd, csr.csrrc(imm & MASK_12BIT, x.readu(rs1))),
-                ZicsrOpcodeI::Csrrwi => x.writeu(rd, csr.csrrw(imm & MASK_12BIT, rs1 as u64)),
-                ZicsrOpcodeI::Csrrsi => x.writeu(rd, csr.csrrs(imm & MASK_12BIT, rs1 as u64)),
-                ZicsrOpcodeI::Csrrci => x.writeu(rd, csr.csrrc(imm & MASK_12BIT, rs1 as u64)),
-            }
+        } = instruction;
+        match opcode {
+            ZicsrOpcodeI::Csrrw => x.writeu(rd, csr.csrrw(imm & MASK_12BIT, x.readu(rs1))),
+            ZicsrOpcodeI::Csrrs => x.writeu(rd, csr.csrrs(imm & MASK_12BIT, x.readu(rs1))),
+            ZicsrOpcodeI::Csrrc => x.writeu(rd, csr.csrrc(imm & MASK_12BIT, x.readu(rs1))),
+            ZicsrOpcodeI::Csrrwi => x.writeu(rd, csr.csrrw(imm & MASK_12BIT, rs1 as u64)),
+            ZicsrOpcodeI::Csrrsi => x.writeu(rd, csr.csrrs(imm & MASK_12BIT, rs1 as u64)),
+            ZicsrOpcodeI::Csrrci => x.writeu(rd, csr.csrrc(imm & MASK_12BIT, rs1 as u64)),
         }
         Ok(())
     }

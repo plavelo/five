@@ -1,11 +1,11 @@
 use crate::isa::{
-    description::{format2, Describer, Description},
+    description::{Describer, Description, format2},
     instruction::{
+        Instruction,
         privileged::{
             PrivilegedOpcodeB, PrivilegedOpcodeI, PrivilegedOpcodeJ, PrivilegedOpcodeR,
             PrivilegedOpcodeS, PrivilegedOpcodeU,
         },
-        Instruction,
     },
     register::xname,
 };

@@ -1,11 +1,11 @@
 use crate::isa::{
     description::{Describer, Description},
     instruction::{
+        Instruction,
         zifencei::{
             ZifenceiOpcodeB, ZifenceiOpcodeI, ZifenceiOpcodeJ, ZifenceiOpcodeR, ZifenceiOpcodeS,
             ZifenceiOpcodeU,
         },
-        Instruction,
     },
 };
 

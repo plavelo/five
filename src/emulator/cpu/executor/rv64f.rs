@@ -13,10 +13,10 @@ use crate::{
     isa::{
         csr::user_level::FCSR,
         instruction::{
+            Instruction,
             rv64f::{
                 Rv64fOpcodeB, Rv64fOpcodeI, Rv64fOpcodeJ, Rv64fOpcodeR, Rv64fOpcodeS, Rv64fOpcodeU,
             },
-            Instruction,
         },
         privileged::{
             cause::{Cause, Exception},
@@ -24,7 +24,7 @@ use crate::{
         },
     },
 };
-use rustc_apfloat::{ieee::Single, Float, Round, Status, StatusAnd};
+use rustc_apfloat::{Float, Round, Status, StatusAnd, ieee::Single};
 
 fn convert_to_fflags(status: u8) -> u64 {
     let nv = status & 0b1; // Invalid Operation

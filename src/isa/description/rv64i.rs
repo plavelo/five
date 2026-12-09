@@ -1,12 +1,12 @@
 use crate::{
     bitops::{extend_sign, shift_amount},
     isa::{
-        description::{format3, format_immediate, format_offset, Describer, Description},
+        description::{Describer, Description, format_immediate, format_offset, format3},
         instruction::{
+            Instruction,
             rv64i::{
                 Rv64iOpcodeB, Rv64iOpcodeI, Rv64iOpcodeJ, Rv64iOpcodeR, Rv64iOpcodeS, Rv64iOpcodeU,
             },
-            Instruction,
         },
         register::xname,
     },

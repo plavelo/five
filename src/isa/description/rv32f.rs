@@ -1,12 +1,12 @@
 use crate::{
-    bitops::{extend_sign, MASK_5BIT},
+    bitops::{MASK_5BIT, extend_sign},
     isa::{
-        description::{format2, format3, format4, format_offset, Describer, Description},
+        description::{Describer, Description, format_offset, format2, format3, format4},
         instruction::{
+            Instruction,
             rv32f::{
                 Rv32fOpcodeB, Rv32fOpcodeI, Rv32fOpcodeJ, Rv32fOpcodeR, Rv32fOpcodeS, Rv32fOpcodeU,
             },
-            Instruction,
         },
         register::{fname, xname},
     },

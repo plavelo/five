@@ -1,15 +1,15 @@
 use crate::{
-    bitops::{extend_sign, shift_amount, MASK_4BIT},
+    bitops::{MASK_4BIT, extend_sign, shift_amount},
     isa::{
         description::{
-            format3, format_immediate, format_offset, format_upper_immediate, Describer,
-            Description,
+            Describer, Description, format_immediate, format_offset, format_upper_immediate,
+            format3,
         },
         instruction::{
+            Instruction,
             rv32i::{
                 Rv32iOpcodeB, Rv32iOpcodeI, Rv32iOpcodeJ, Rv32iOpcodeR, Rv32iOpcodeS, Rv32iOpcodeU,
             },
-            Instruction,
         },
         register::xname,
     },

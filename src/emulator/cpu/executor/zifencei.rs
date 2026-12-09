@@ -8,11 +8,11 @@ use crate::{
     },
     isa::{
         instruction::{
+            Instruction,
             zifencei::{
                 ZifenceiOpcodeB, ZifenceiOpcodeI, ZifenceiOpcodeJ, ZifenceiOpcodeR,
                 ZifenceiOpcodeS, ZifenceiOpcodeU,
             },
-            Instruction,
         },
         privileged::{cause::Cause, mode::PrivilegeMode},
     },
@@ -28,9 +28,6 @@ impl Executor for ZifenceiExecutor {
     type OpcodeU = ZifenceiOpcodeU;
     type OpcodeJ = ZifenceiOpcodeJ;
 
-    // Instruction types this executor does not use are uninhabited, so the
-    // `if let` below always matches.
-    #[allow(irrefutable_let_patterns)]
     fn execute(
         instruction: Instruction<
             ZifenceiOpcodeR,
@@ -47,19 +44,15 @@ impl Executor for ZifenceiExecutor {
         _: &mut ControlAndStatusRegister,
         _: &mut SystemBus,
     ) -> Result<(), Cause> {
-        if let Instruction::TypeI {
+        let Instruction::TypeI {
             opcode,
             rd: _,
             funct3: _,
             rs1: _,
             imm: _,
-        } = instruction
-        {
-            match opcode {
-                ZifenceiOpcodeI::FenceI => Ok(()), // not yet supported
-            }
-        } else {
-            Ok(())
+        } = instruction;
+        match opcode {
+            ZifenceiOpcodeI::FenceI => Ok(()), // not yet supported
         }
     }
 }

@@ -1,10 +1,10 @@
 use crate::isa::{
-    description::{format3, Describer, Description},
+    description::{Describer, Description, format3},
     instruction::{
+        Instruction,
         rv64m::{
             Rv64mOpcodeB, Rv64mOpcodeI, Rv64mOpcodeJ, Rv64mOpcodeR, Rv64mOpcodeS, Rv64mOpcodeU,
         },
-        Instruction,
     },
     register::xname,
 };

@@ -1,11 +1,11 @@
 use crate::{
     emulator::cpu::decoder::{Decoder, MASK_3BIT, MASK_7BIT},
     isa::instruction::{
+        Instruction,
         zifencei::{
             ZifenceiOpcodeB, ZifenceiOpcodeI, ZifenceiOpcodeJ, ZifenceiOpcodeR, ZifenceiOpcodeS,
             ZifenceiOpcodeU,
         },
-        Instruction,
     },
 };
 

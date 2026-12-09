@@ -1,8 +1,8 @@
 use clap::Parser;
 use five::{
     emulator::{
-        cpu::{csr::Csr, Cpu},
         Emulator,
+        cpu::{Cpu, csr::Csr},
     },
     isa::csr::user_level::CYCLE,
 };
@@ -30,11 +30,7 @@ fn main() -> Result<()> {
             return Some(0);
         }
         let value = cpu.bus.load64(0x80001000);
-        if value == 1 {
-            Some(1)
-        } else {
-            None
-        }
+        if value == 1 { Some(1) } else { None }
     });
     let result = emulator.run(opts.debug, terminator);
     if result == 1 {

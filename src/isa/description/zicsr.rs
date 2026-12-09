@@ -1,10 +1,10 @@
 use crate::isa::{
     description::{Describer, Description},
     instruction::{
+        Instruction,
         zicsr::{
             ZicsrOpcodeB, ZicsrOpcodeI, ZicsrOpcodeJ, ZicsrOpcodeR, ZicsrOpcodeS, ZicsrOpcodeU,
         },
-        Instruction,
     },
     register::xname,
 };
