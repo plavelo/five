@@ -22,7 +22,7 @@ jobs:
             ~/.cargo/git
             target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.toml') }}
-      - uses: plavelo/riscv-toolchain@main
+      - run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-unknown-elf
       - run: rustup toolchain install
       - run: cargo install cargo-make --locked
       - run: cargo fmt --all -- --check
