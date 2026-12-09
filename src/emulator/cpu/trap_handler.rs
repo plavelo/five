@@ -57,15 +57,18 @@ fn select_status_field(
     }
 }
 
+/// A mask of the field's width, aligned to bit 0.
+fn field_mask(field: &Range<usize>) -> u64 {
+    (1 << (field.end - field.start)) - 1
+}
+
 fn read_status_field(
     csr: &mut ControlAndStatusRegister,
     address: u64,
     field: &Range<usize>,
 ) -> u64 {
     let status = csr.csrrs(address, 0);
-    let length = (field.end - field.start) as u64;
-    let mask = !((2 ^ length) - 1);
-    (status >> field.start) & mask
+    (status >> field.start) & field_mask(field)
 }
 
 fn update_status_field(
@@ -74,11 +77,9 @@ fn update_status_field(
     field: &Range<usize>,
     value: u64,
 ) {
-    let length = (field.end - field.start) as u64;
-    let mask = !((2 ^ length) - 1);
-    let shifted_value = value << field.start;
-    csr.csrrc(address, mask);
-    csr.csrrs(address, shifted_value);
+    let mask = field_mask(field);
+    csr.csrrc(address, mask << field.start);
+    csr.csrrs(address, (value & mask) << field.start);
 }
 
 fn select_tval(cause: &Cause, faulting_address: u64, faulting_instruction: u32) -> u64 {
@@ -212,5 +213,48 @@ pub fn handle_cause(
     match cause {
         Cause::ExceptionReturn(_) => handle_exception_return(current_privilege_mode, csr),
         _ => handle_trap(cause, pc_address, instruction, current_privilege_mode, csr),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::isa::privileged::cause::ExceptionReturn;
+
+    const MIE: u64 = 1 << 3;
+    const MPIE: u64 = 1 << 7;
+    const MPP: u64 = 0b11 << 11;
+
+    #[test]
+    fn status_fields_are_read_and_updated_in_place() {
+        let mut csr = ControlAndStatusRegister::default();
+        csr.write(MSTATUS, MIE | (1 << 30));
+        assert_eq!(read_status_field(&mut csr, MSTATUS, &STATUS_MIE), 1);
+        update_status_field(&mut csr, MSTATUS, &STATUS_MPP, 0b01);
+        assert_eq!(read_status_field(&mut csr, MSTATUS, &STATUS_MPP), 0b01);
+        // Other bits are left as they were.
+        assert_eq!(csr.read(MSTATUS), MIE | (1 << 30) | (0b01 << 11));
+    }
+
+    #[test]
+    fn trap_to_machine_mode_and_return() {
+        let mut csr = ControlAndStatusRegister::default();
+        csr.write(MSTATUS, MIE);
+        csr.write(MTVEC, 0x8000_0004);
+
+        let cause = Cause::Exception(Exception::IllegalInstruction);
+        let (prv, pc) = handle_cause(&cause, 0x8000_0100, 0, PrivilegeMode::Supervisor, &mut csr);
+        assert!(prv == PrivilegeMode::Machine);
+        assert_eq!(pc, 0x8000_0004);
+        assert_eq!(csr.read(MEPC), 0x8000_0100);
+        // MPP holds the previous mode, MPIE the previous MIE, and MIE is cleared.
+        assert_eq!(csr.read(MSTATUS), MPIE | (0b01 << 11));
+
+        let ret = Cause::ExceptionReturn(ExceptionReturn::Machine);
+        let (prv, pc) = handle_cause(&ret, 0, 0, PrivilegeMode::Machine, &mut csr);
+        assert!(prv == PrivilegeMode::Supervisor);
+        assert_eq!(pc, 0x8000_0100);
+        // MIE is restored from MPIE, MPIE is set, and MPP becomes U.
+        assert_eq!(csr.read(MSTATUS) & (MIE | MPIE | MPP), MIE | MPIE);
     }
 }
