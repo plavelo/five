@@ -59,8 +59,6 @@ impl StatusAndExt for StatusAnd<Single> {
 trait SingleExt {
     fn decode(input: u32) -> Self;
     fn bits(self) -> u32;
-    fn from_f32(input: f32) -> Self;
-    fn to_f32(self) -> f32;
 }
 
 impl SingleExt for Single {
@@ -70,14 +68,6 @@ impl SingleExt for Single {
 
     fn bits(self) -> u32 {
         self.to_bits() as u32
-    }
-
-    fn from_f32(input: f32) -> Self {
-        Self::from_bits(input.to_bits() as u128)
-    }
-
-    fn to_f32(self) -> f32 {
-        f32::from_bits(self.to_bits() as u32)
     }
 }
 
