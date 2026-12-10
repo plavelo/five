@@ -16,11 +16,10 @@ rustc_apfloat = "0.2.3"
 
 [dev-dependencies]
 wasm-bindgen-test = "0.3.33"
+# The square root from rustc_apfloat#45, used only as an independent reference
+# in the exhaustive fsqrt.s test.
+reference = { package = "rustc_apfloat", git = "https://github.com/miroo-i-dont-want-to-use-gh/rustc_apfloat", rev = "28d1339149844c696d4678c917041d3daffb3fc4" }
 
 [profile.release]
 # Tell `rustc` to optimize for small code size.
 opt-level = "s"
-
-[patch.crates-io]
-# rustc_apfloat#45 (add sqrt). Remove once it is merged and released.
-rustc_apfloat = { git = "https://github.com/miroo-i-dont-want-to-use-gh/rustc_apfloat", rev = "28d1339149844c696d4678c917041d3daffb3fc4" }

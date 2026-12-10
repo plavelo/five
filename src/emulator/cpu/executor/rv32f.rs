@@ -5,7 +5,7 @@ use crate::{
         bus::SystemBus,
         cpu::{
             csr::{ControlAndStatusRegister, Csr},
-            executor::Executor,
+            executor::{Executor, fsqrt::fsqrt_s},
             f::FloatingPointRegister,
             pc::ProgramCounter,
             x::IntegerRegister,
@@ -215,9 +215,9 @@ impl Executor for Rv32fExecutor {
                     }
                     Rv32fOpcodeR::FsqrtS => {
                         // Accumulating CSRs: frm, NV, NX
-                        let result = Single::decode(f.reads(rs1)).sqrt(rm);
-                        f.writes(rd, result.bits());
-                        Some(result.fflags())
+                        let (result, fflags) = fsqrt_s(f.reads(rs1), rm);
+                        f.writes(rd, result);
+                        Some(fflags)
                     }
                     Rv32fOpcodeR::FsgnjS => {
                         // Accumulating CSRs: None

@@ -1,3 +1,4 @@
+pub mod fsqrt;
 pub mod privileged;
 pub mod rv32f;
 pub mod rv32i;
