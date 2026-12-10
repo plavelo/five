@@ -40,14 +40,26 @@ fn is_invalid(status: Status) -> bool {
     status.bits() & 0b1 == 1 // Invalid Operation
 }
 
+/// The canonical NaN of RISC-V: positive, quiet, and with an empty payload.
+const CANONICAL_NAN: u32 = 0x7fc0_0000;
+
 trait StatusAndExt {
-    fn bits(self) -> u32;
+    fn canonical_bits(self) -> u32;
     fn fflags(self) -> u64;
 }
 
 impl StatusAndExt for StatusAnd<Single> {
-    fn bits(self) -> u32 {
-        self.value.bits()
+    /// Returns the bits of the result, with any NaN replaced by the canonical NaN.
+    ///
+    /// rustc_apfloat keeps the sign and payload of a NaN operand, but RISC-V
+    /// requires every computational instruction that returns a NaN to return
+    /// the canonical NaN.
+    fn canonical_bits(self) -> u32 {
+        if self.value.is_nan() {
+            CANONICAL_NAN
+        } else {
+            self.value.bits()
+        }
     }
 
     fn fflags(self) -> u64 {
@@ -103,6 +115,20 @@ fn select_rm(rm: usize, csr: &mut ControlAndStatusRegister) -> Option<Round> {
     }
 }
 
+/// Computes the square root.
+///
+/// rustc_apfloat has no square root for `NearestTiesToAway`. A square root is
+/// never exactly halfway between two representable values, so rounding to the
+/// nearest gives the same result whichever way ties go, and
+/// `NearestTiesToEven` is used instead.
+fn sqrt(value: Single, rm: Round) -> StatusAnd<Single> {
+    let rm = match rm {
+        Round::NearestTiesToAway => Round::NearestTiesToEven,
+        _ => rm,
+    };
+    value.sqrt(rm)
+}
+
 pub struct Rv32fExecutor;
 
 impl Executor for Rv32fExecutor {
@@ -138,7 +164,6 @@ impl Executor for Rv32fExecutor {
                 rs2,
                 funct7,
             } => {
-                // TODO: NaN handling
                 let rm = match select_rm(funct3, csr) {
                     Some(round) => round,
                     None => return Err(Cause::Exception(Exception::IllegalInstruction)),
@@ -152,7 +177,7 @@ impl Executor for Rv32fExecutor {
                             Single::decode(f.reads(rs3)),
                             rm,
                         );
-                        f.writes(rd, result.bits());
+                        f.writes(rd, result.canonical_bits());
                         Some(result.fflags())
                     }
                     Rv32fOpcodeR::FmsubS => {
@@ -162,7 +187,7 @@ impl Executor for Rv32fExecutor {
                             -Single::decode(f.reads(rs3)),
                             rm,
                         );
-                        f.writes(rd, result.bits());
+                        f.writes(rd, result.canonical_bits());
                         Some(result.fflags())
                     }
                     Rv32fOpcodeR::FnmsubS => {
@@ -172,7 +197,7 @@ impl Executor for Rv32fExecutor {
                             Single::decode(f.reads(rs3)),
                             rm,
                         );
-                        f.writes(rd, result.bits());
+                        f.writes(rd, result.canonical_bits());
                         Some(result.fflags())
                     }
                     Rv32fOpcodeR::FnmaddS => {
@@ -182,41 +207,41 @@ impl Executor for Rv32fExecutor {
                             -Single::decode(f.reads(rs3)),
                             rm,
                         );
-                        f.writes(rd, result.bits());
+                        f.writes(rd, result.canonical_bits());
                         Some(result.fflags())
                     }
                     Rv32fOpcodeR::FaddS => {
                         // Accumulating CSRs: frm, NV, OF, UF, NX
                         let result =
                             Single::decode(f.reads(rs1)).add_r(Single::decode(f.reads(rs2)), rm);
-                        f.writes(rd, result.bits());
+                        f.writes(rd, result.canonical_bits());
                         Some(result.fflags())
                     }
                     Rv32fOpcodeR::FsubS => {
                         // Accumulating CSRs: frm, NV, OF, UF, NX
                         let result =
                             Single::decode(f.reads(rs1)).sub_r(Single::decode(f.reads(rs2)), rm);
-                        f.writes(rd, result.bits());
+                        f.writes(rd, result.canonical_bits());
                         Some(result.fflags())
                     }
                     Rv32fOpcodeR::FmulS => {
                         // Accumulating CSRs: frm, NV, OF, UF, NX
                         let result =
                             Single::decode(f.reads(rs1)).mul_r(Single::decode(f.reads(rs2)), rm);
-                        f.writes(rd, result.bits());
+                        f.writes(rd, result.canonical_bits());
                         Some(result.fflags())
                     }
                     Rv32fOpcodeR::FdivS => {
                         // Accumulating CSRs: frm, NV, DZ, OF, UF, NX
                         let result =
                             Single::decode(f.reads(rs1)).div_r(Single::decode(f.reads(rs2)), rm);
-                        f.writes(rd, result.bits());
+                        f.writes(rd, result.canonical_bits());
                         Some(result.fflags())
                     }
                     Rv32fOpcodeR::FsqrtS => {
                         // Accumulating CSRs: frm, NV, NX
-                        let result = Single::decode(f.reads(rs1)).sqrt(rm);
-                        f.writes(rd, result.bits());
+                        let result = sqrt(Single::decode(f.reads(rs1)), rm);
+                        f.writes(rd, result.canonical_bits());
                         Some(result.fflags())
                     }
                     Rv32fOpcodeR::FsgnjS => {
@@ -395,13 +420,13 @@ impl Executor for Rv32fExecutor {
                     Rv32fOpcodeR::FcvtSW => {
                         // Accumulating CSRs: frm, NV, NX
                         let result = Single::from_i128_r(x.readi(rs1) as i32 as i128, rm);
-                        f.writes(rd, result.bits());
+                        f.writes(rd, result.canonical_bits());
                         Some(result.fflags())
                     }
                     Rv32fOpcodeR::FcvtSWu => {
                         // Accumulating CSRs: frm, NV, NX
                         let result = Single::from_u128_r(x.readu(rs1) as u32 as u128, rm);
-                        f.writes(rd, result.bits());
+                        f.writes(rd, result.canonical_bits());
                         Some(result.fflags())
                     }
                     Rv32fOpcodeR::FmvWX => {
@@ -445,5 +470,72 @@ impl Executor for Rv32fExecutor {
             },
             _ => Ok(()),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SIGNALING_NAN: u32 = 0x7f80_0001;
+    const ONE: u32 = 0x3f80_0000;
+    const TWO: u32 = 0x4000_0000;
+
+    fn result(value: StatusAnd<Single>) -> (u32, u64) {
+        (value.canonical_bits(), value.fflags())
+    }
+
+    #[test]
+    fn nan_operands_give_the_canonical_nan() {
+        let rm = Round::NearestTiesToEven;
+        let one = Single::decode(ONE);
+        for (nan, fflags) in [
+            (0x7fc0_0001, 0b00000), // quiet NaN with a payload
+            (0xffc0_0000, 0b00000), // negative quiet NaN
+            (SIGNALING_NAN, 0b10000),
+        ] {
+            let nan = Single::decode(nan);
+            assert_eq!(result(nan.add_r(one, rm)), (CANONICAL_NAN, fflags));
+            assert_eq!(result(one.sub_r(nan, rm)), (CANONICAL_NAN, fflags));
+            assert_eq!(result(nan.mul_r(one, rm)), (CANONICAL_NAN, fflags));
+            assert_eq!(result(one.div_r(nan, rm)), (CANONICAL_NAN, fflags));
+            assert_eq!(result(one.mul_add_r(one, nan, rm)), (CANONICAL_NAN, fflags));
+            assert_eq!(result(sqrt(nan, rm)), (CANONICAL_NAN, fflags));
+        }
+    }
+
+    #[test]
+    fn invalid_operations_give_the_canonical_nan() {
+        let rm = Round::NearestTiesToEven;
+        let infinity = Single::decode(0x7f80_0000);
+        let zero = Single::decode(0);
+        assert_eq!(
+            result(infinity.sub_r(infinity, rm)),
+            (CANONICAL_NAN, 0b10000)
+        );
+        assert_eq!(result(zero.div_r(zero, rm)), (CANONICAL_NAN, 0b10000));
+        assert_eq!(
+            result(sqrt(Single::decode(0xbf80_0000), rm)),
+            (CANONICAL_NAN, 0b10000)
+        );
+    }
+
+    #[test]
+    fn sqrt_rounds_to_nearest_with_ties_to_max_magnitude() {
+        // sqrt(2) = 1.41421353816986083984375 + 0.35...ulp, so rounding to
+        // the nearest gives 0x3fb504f3 and rounding up gives 0x3fb504f4.
+        let two = Single::decode(TWO);
+        assert_eq!(
+            result(sqrt(two, Round::NearestTiesToAway)),
+            (0x3fb5_04f3, 0b00001)
+        );
+        assert_eq!(
+            result(sqrt(two, Round::TowardPositive)),
+            (0x3fb5_04f4, 0b00001)
+        );
+        assert_eq!(
+            result(sqrt(Single::decode(ONE), Round::NearestTiesToAway)),
+            (ONE, 0b00000)
+        );
     }
 }
